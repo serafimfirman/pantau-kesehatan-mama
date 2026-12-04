@@ -1,0 +1,24 @@
+{
+  "name": "insider-island-discovery",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Insider Island — Bali local discovery map: Google Places ingestion, AI review insights, SEO landing pages and an interactive map.",
+  "type": "module",
+  "engines": { "node": ">=22.5" },
+  "scripts": {
+    "ingest": "node --no-warnings src/cli.js ingest",
+    "refresh": "node --no-warnings src/cli.js refresh",
+    "analyze": "node --no-warnings src/cli.js analyze",
+    "content": "node --no-warnings src/cli.js content",
+    "purge": "node --no-warnings src/cli.js purge",
+    "build": "node --no-warnings src/cli.js build",
+    "pipeline": "node --no-warnings src/cli.js pipeline",
+    "demo": "node --no-warnings src/cli.js demo",
+    "serve": "node --no-warnings scripts/serve.js",
+    "test": "node --no-warnings --test"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.17.0",
+    "zod": "^4.6.7"
+  }
+}

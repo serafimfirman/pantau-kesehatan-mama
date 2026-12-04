@@ -1,0 +1,30 @@
+# Example GitHub Actions workflow: weekly data refresh + rebuild.
+# Copy to .github/workflows/ in the repository that hosts Insider Island and set the
+# secrets below. The SQLite database is kept in a durable location between runs
+# (here: a release asset / artifact store of your choice — or switch DB_PATH to a
+# managed database). Adjust the deploy step to your host (Cloudflare Pages, Netlify, Vercel…).
+name: Refresh Bali discovery data
+on:
+  schedule:
+    - cron: '17 19 * * 0'   # Sundays 19:17 UTC (Monday 03:17 WITA)
+  workflow_dispatch: {}
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    defaults: { run: { working-directory: insider-island } }
+    env:
+      GOOGLE_PLACES_API_KEY: ${{ secrets.GOOGLE_PLACES_API_KEY }}
+      GOOGLE_MAPS_BROWSER_KEY: ${{ secrets.GOOGLE_MAPS_BROWSER_KEY }}
+      GOOGLE_MAPS_MAP_ID: ${{ secrets.GOOGLE_MAPS_MAP_ID }}
+      ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+      SITE_URL: https://insiderisland.com
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: npm ci
+      # - name: Restore database      (download data/insider-island.db from your storage)
+      - run: npm run ingest      # discover new places (skips ones refreshed < 7 days ago)
+      - run: npm run pipeline    # refresh → purge → analyze → content → build
+      # - name: Save database         (upload data/insider-island.db back to storage)
+      # - name: Deploy dist/          (e.g. npx wrangler pages deploy dist)
